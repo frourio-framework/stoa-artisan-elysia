@@ -1,0 +1,22 @@
+{
+	"name": "app",
+	"version": "1.0.50",
+	"scripts": {
+		"test": "bun test",
+		"dev": "bun run --watch src/index.ts",
+		"lint": "bunx biome lint .",
+		"format": "bunx biome format .",
+		"format:fix": "bunx biome format --write .",
+		"check": "bunx biome check ."
+	},
+	"dependencies": {
+		"@elysiajs/openapi": "^1.4.11",
+		"elysia": "latest",
+		"zod": "^4.1.13"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "^2.3.7",
+		"bun-types": "latest"
+	},
+	"module": "src/index.js"
+}
