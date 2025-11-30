@@ -1,41 +1,21 @@
-import { fromTypes, openapi } from "@elysiajs/openapi";
-import { Elysia, t } from "elysia";
-import * as z from "zod";
+import app from "$/bootstrap/app";
+import type { HttpKernel } from "$/@frouvel/kaname/foundation";
+import { env } from "$/env";
 
-const app = new Elysia({
-	prefix: "/api",
-})
-	.use(
-		openapi({
-			references: fromTypes(),
-			documentation: {
-				tags: [{ name: "User", description: "User related endpoints" }],
-			},
-			mapJsonSchema: {
-				zod: z.toJSONSchema,
-			},
-		}),
-	)
-	.get("/", () => "Hello Elysia")
-	.get("/health", () => "ok")
-	.get("/user/:id", ({ params: { id } }) => id, {
-		params: t.Object({
-			id: t.String(),
-		}),
-		detail: {
-			tags: ["User"],
-			summary: "Get user by ID",
-			description: "Returns the user information for the given user ID.",
-		},
-	})
-	.post("/form", ({ body }) => body, {
-		body: t.Object({
-			name: t.String(),
-			age: t.Number(),
-		}),
-	})
-	.listen(55001);
+const kernel = app.make<HttpKernel>("HttpKernel");
 
-console.log(
-	`🦊 Elysia is running at ${app.server?.hostname}:${app.server?.port}`,
-);
+kernel
+	.handle()
+	.then((server) => {
+		const listener = server.listen({
+			port: env.API_SERVER_PORT,
+			hostname: "0.0.0.0",
+		});
+		console.log(
+			`🦊 Elysia is running at 0.0.0.0:${env.API_SERVER_PORT}`,
+		);
+	})
+	.catch((error) => {
+		console.error("Failed to start application:", error);
+		process.exit(1);
+	});
